@@ -73,7 +73,7 @@ mysql-network-inventory/
 │   ├── 04_views.sql               # view laporan
 │   └── 05_routines_triggers.sql   # stored procedure dan trigger
 └── docs/
-    └── (taruh screenshot hasil query di sini)
+    └── (screenshot hasil query)
 ```
 
 ## Cara Menjalankan
