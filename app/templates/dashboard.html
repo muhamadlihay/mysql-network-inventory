@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <h1>Dashboard</h1>
+  <p class="sub">Kondisi perangkat, subnet, dan VLAN saat ini.</p>
+
+  <div class="stats">
+    <div class="stat c-blue"><b>{{ total.total }}</b><span>Total perangkat</span></div>
+    <div class="stat c-green"><b>{{ total.aktif }}</b><span>Perangkat aktif</span></div>
+    <div class="stat c-amber"><b>{{ perlu_backup.jumlah }}</b><span>Perlu backup (lebih dari 30 hari atau belum pernah)</span></div>
+    <div class="stat c-red"><b>{{ interface_bermasalah.jumlah }}</b><span>Interface tidak aktif</span></div>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Pemakaian IP per subnet</h2>
+      {% for s in subnets %}
+      <div class="subnet v-{{ s.vlan }}">
+        <div class="row">
+          <span><b class="mono">{{ s.network_address }}/{{ s.cidr }}</b> <span class="vlan">{{ s.vlan }}</span></span>
+          <span>{{ s.terpakai }} / {{ s.kapasitas_host|int }} host &middot; <b>{{ s.persen_terpakai|float|round(1) }}%</b></span>
+        </div>
+        <div class="bar"><i style="width: {{ [s.persen_terpakai|float, 2]|max }}%"></i></div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Port access per VLAN</h2>
+      <table>
+        <tr><th>VLAN</th><th>Nama</th><th>Jumlah port</th></tr>
+        {% for v in vlans %}
+        <tr class="v-{{ v.name }}">
+          <td class="mono">{{ v.vlan_id }}</td>
+          <td><span class="vlan">{{ v.name }}</span></td>
+          <td>{{ v.jumlah_port }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+  </div>
+{% endblock %}

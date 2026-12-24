@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Network Inventory{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#14213d; --navy2:#1f3159; --bg:#eef2f9; --tx:#1c2540; --mut:#66728f; --bd:#dfe5f1;
+            --blue:#2f6fdb; --green:#17a673; --violet:#7c5cf0; --amber:#f0a30a; --teal:#0ea5b7; --red:#e5484d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--tx); line-height:1.5; }
+    .side { position:fixed; inset:0 auto 0 0; width:230px; background:var(--navy); padding:24px 16px; }
+    .brand { color:#fff; font-weight:800; font-size:18px; padding:0 10px 22px; line-height:1.25; }
+    .brand small { display:block; font-weight:500; font-size:12px; color:#9fb0d6; margin-top:4px; }
+    .side a { display:block; color:#c8d3ee; text-decoration:none; padding:10px 12px; border-radius:8px; margin-bottom:4px; font-weight:500; }
+    .side a:hover { background:var(--navy2); color:#fff; }
+    .side a.on { background:var(--blue); color:#fff; font-weight:700; }
+    main { margin-left:230px; padding:32px 36px 48px; max-width:1180px; }
+    h1 { margin:0; font-size:28px; font-weight:800; }
+    h2 { margin:0 0 14px; font-size:17px; font-weight:700; }
+    .sub { color:var(--mut); margin:2px 0 24px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin-bottom:22px; }
+    .stat { background:#fff; border-radius:12px; padding:16px 18px; border-top:5px solid var(--c); }
+    .stat b { display:block; font-size:34px; font-weight:800; color:var(--c); line-height:1.1; }
+    .stat span { color:var(--mut); font-size:14px; }
+    .c-blue{--c:var(--blue)} .c-green{--c:var(--green)} .c-amber{--c:var(--amber)} .c-red{--c:var(--red)}
+    .panel { background:#fff; border-radius:12px; padding:20px 22px; margin-bottom:22px; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; }
+    .v-ADMIN{--c:var(--blue)} .v-STAFF{--c:var(--green)} .v-SERVER{--c:var(--violet)} .v-GUEST{--c:var(--amber)} .v-MANAGEMENT{--c:var(--teal)}
+    .vlan { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700;
+            color:var(--c,var(--mut)); background:color-mix(in srgb, var(--c,#99a3bb) 14%, white); }
+    .subnet { margin-bottom:16px; }
+    .subnet:last-child { margin-bottom:0; }
+    .subnet .row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; font-size:14px; }
+    .bar { height:12px; background:#e8ecf5; border-radius:99px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--c,var(--blue)); border-radius:99px; }
+    table { border-collapse:collapse; width:100%; font-size:14px; }
+    th { text-align:left; color:var(--mut); font-weight:700; font-size:13px; padding:10px 12px; background:#f5f7fc; }
+    td { padding:11px 12px; border-top:1px solid var(--bd); }
+    tr:hover td { background:#f9fbff; }
+    .mono { font-family:ui-monospace,Consolas,monospace; font-size:13px; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+    .st-active { background:#dcf5ea; color:#0c7a53; } .st-maintenance { background:#fdf0d0; color:#8a5a00; } .st-retired { background:#e9ecf3; color:#5b6785; }
+    .warn { color:var(--red); font-weight:700; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--bd); border-radius:8px; font:inherit; background:#fff; color:var(--tx); }
+    input:focus, select:focus, .btn:focus-visible { outline:3px solid #2f6fdb55; border-color:var(--blue); }
+    .field { margin-bottom:14px; }
+    .btn { display:inline-block; padding:10px 18px; border:0; border-radius:8px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+    .btn:hover { background:#2459b3; }
+    .btn.ghost { background:#e8eefb; color:var(--blue); }
+    .filters { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px; }
+    .filters > div { flex:1; min-width:150px; } .filters > div.wide { flex:2; min-width:220px; }
+    .flash { padding:12px 16px; border-radius:8px; margin-bottom:18px; font-weight:500; border-left:5px solid; }
+    .flash.ok { background:#dcf5ea; color:#0c6b48; border-color:var(--green); }
+    .flash.error { background:#fde6e7; color:#9b1c22; border-color:var(--red); }
+    .tw { overflow-x:auto; }
+    @media (max-width:780px) {
+      .side { position:static; width:auto; display:flex; flex-wrap:wrap; gap:6px; padding:14px; }
+      .brand { width:100%; padding:0 6px 6px; } .side a { margin:0; }
+      main { margin-left:0; padding:20px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">Network Inventory<small>Perangkat, VLAN, dan alokasi IP</small></div>
+    <a href="/" class="{{ 'on' if request.path == '/' }}">Dashboard</a>
+    <a href="/devices" class="{{ 'on' if request.path.startswith('/devices') }}">Perangkat</a>
+    <a href="/ip" class="{{ 'on' if request.path.startswith('/ip') }}">Alokasi IP</a>
+  </aside>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for kategori, pesan in messages %}
+        <div class="flash {{ kategori }}">{{ pesan }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

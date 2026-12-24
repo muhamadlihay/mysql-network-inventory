@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Perangkat{% endblock %}
+
+{% block content %}
+  <h1>Perangkat</h1>
+  <p class="sub">Cari dan saring perangkat jaringan. Ditemukan: {{ devices|length }} perangkat.</p>
+
+  <section class="panel">
+    <form method="get" action="/devices" class="filters">
+      <div class="wide"><label>Cari</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="Hostname, model, atau lokasi"></div>
+      <div><label>Tipe</label>
+        <select name="tipe">
+          <option value="">Semua tipe</option>
+          {% for t in types %}
+          <option value="{{ t.type_name }}" {% if t.type_name == tipe %}selected{% endif %}>{{ t.type_name }}</option>
+          {% endfor %}
+        </select></div>
+      <div><label>Status</label>
+        <select name="status">
+          <option value="">Semua status</option>
+          {% for s in ["active", "maintenance", "retired"] %}
+          <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select></div>
+      <div style="flex:0 0 auto"><button type="submit" class="btn">Cari</button> <a href="/devices" class="btn ghost">Reset</a></div>
+    </form>
+
+    <div class="tw">
+    <table>
+      <tr><th>Hostname</th><th>Tipe</th><th>Model</th><th>Lokasi</th><th>Status</th><th>Backup terakhir</th></tr>
+      {% for d in devices %}
+      <tr>
+        <td class="mono"><b>{{ d.hostname }}</b></td>
+        <td>{{ d.type_name }}</td>
+        <td>{{ d.model }}</td>
+        <td>{{ d.lokasi }}</td>
+        <td><span class="badge st-{{ d.status }}">{{ d.status }}</span></td>
+        <td>{% if d.backup_terakhir %}{{ d.backup_terakhir }}{% else %}<span class="warn">belum pernah</span>{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Tidak ada perangkat yang cocok. Ubah kata kunci atau klik Reset.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+{% endblock %}

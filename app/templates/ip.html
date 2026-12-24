@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Alokasi IP{% endblock %}
+
+{% block content %}
+  <h1>Alokasi IP</h1>
+  <p class="sub">Catat pemakaian alamat IP dan temukan alamat yang masih kosong.</p>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Cari IP kosong</h2>
+      <form method="get" action="/ip">
+        <div class="field"><label>Subnet</label>
+          <select name="cari">
+            {% for s in subnets %}
+            <option value="{{ s.subnet_id }}" {% if s.subnet_id|string == cari %}selected{% endif %}>{{ s.label }} ({{ s.vlan }})</option>
+            {% endfor %}
+          </select></div>
+        <button type="submit" class="btn">Cari IP kosong</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Tambah alokasi</h2>
+      <form method="post" action="/ip">
+        <div class="field"><label>Alamat IP</label>
+          <input type="text" name="ip_address" value="{{ ip_saran or '' }}" placeholder="Contoh: 192.168.10.50"></div>
+        <div class="field"><label>Subnet</label>
+          <select name="subnet_id">
+            {% for s in subnets %}
+            <option value="{{ s.subnet_id }}" {% if s.subnet_id|string == cari %}selected{% endif %}>{{ s.label }} ({{ s.vlan }})</option>
+            {% endfor %}
+          </select></div>
+        <div class="field"><label>Dipakai oleh</label>
+          <input type="text" name="assigned_to" placeholder="Contoh: PC Admin 3"></div>
+        <button type="submit" class="btn">Simpan alokasi</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Daftar alokasi ({{ rows|length }})</h2>
+    <div class="tw">
+    <table>
+      <tr><th>IP</th><th>Subnet</th><th>VLAN</th><th>Dipakai oleh</th><th>Tanggal</th></tr>
+      {% for r in rows %}
+      <tr class="v-{{ r.vlan }}">
+        <td class="mono"><b>{{ r.ip_address }}</b></td>
+        <td class="mono">{{ r.subnet }}</td>
+        <td><span class="vlan">{{ r.vlan }}</span></td>
+        <td>{{ r.assigned_to }}</td>
+        <td>{{ r.assigned_at }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+{% endblock %}
